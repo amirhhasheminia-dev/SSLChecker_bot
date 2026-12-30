@@ -1,0 +1,32 @@
+name: Daily SSL Revocation Checker
+
+on:
+  schedule:
+    # ساعت ۵:۳۰ گرینویچ (UTC) = ساعت ۹:۰۰ صبح به وقت ایران
+    - cron: '30 5 * * *'
+  # این خط دکمه اجرای دستی را هم فعال می‌کند:
+  workflow_dispatch:
+
+jobs:
+  check-ssl:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install cryptography requests
+
+      - name: Run SSL Check and Notify Bale
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+        run: |
+          python check_ssl.py
